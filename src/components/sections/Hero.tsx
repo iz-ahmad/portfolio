@@ -7,12 +7,12 @@ const MARQUEE_REPEATS = 2
 
 const SCRIPT = [
   { cmd: 'whoami',          out: ['Nafis Ahmad · software engineer @ FIGLAB'] },
-  { cmd: 'cat ~/about.md',  out: ['- Full-stack web app developer.', '- PHP, Laravel, React, Vue day-to-day.', '- Open source contributor in spare cycles.', '- Always learning what to learn more! <3'] },
+  { cmd: 'cat ~/about.md',  out: ['- Full-stack web app developer.', '- PHP, Laravel, React, Vue day-to-day.', '- Core contributor of Laravel & Symfony.', '- Always learning what to learn more! <3'] },
   { cmd: 'ls ~/focus/',     out: ['php/               laravel-internals/', 'javascript/        agentic-engineering/'] },
   { cmd: 'echo $STATUS',    out: ['● EMPLOYED · OPEN TO OSS COLLABORATION'] },
 ]
 
-const marqueeItems = ['Working @ FIGLAB', '★', 'PHP · JS', '★', 'LARAVEL · VUE', '★', 'REACT · INERTIA', '★', 'LARAVEL CORE CONTRIBUTOR', '★', 'OPEN TO OSS', '★', 'FULL-STACK', '★']
+const marqueeItems = ['Working @ FIGLAB', '★', 'PHP · JS', '★', 'LARAVEL · VUE', '★', 'REACT · INERTIA', '★', 'LARAVEL CORE CONTRIBUTOR', '★', 'SYMFONY CORE CONTRIBUTOR', '★', 'OPEN TO OSS', '★', 'FULL-STACK', '★']
 
 const API_URL = 'https://github-contributions-api.jogruber.de/v4/iz-ahmad'
 
