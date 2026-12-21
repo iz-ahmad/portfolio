@@ -86,5 +86,16 @@
     "tag": "pkg",
     "url": "https://github.com/me-shaon/laravel-request-analytics/pull/92",
     "weight": 4
+  },
+  {
+    "repo": "symfony/symfony",
+    "num": 65970,
+    "branch": "8.2",
+    "title": "[ObjectMapper] Infer nested target class from destination property type",
+    "desc": "Added PropertyTypeMappingMetadataFactory so nested objects map to the class declared by the destination property's #[Map(source: ...)], without needing a class map. Enabled by default, standalone and in the bundle.",
+    "status": "merged",
+    "tag": "feat",
+    "url": "https://github.com/symfony/symfony/pull/65970",
+    "weight": 4
   }
 ]
