@@ -1,36 +1,67 @@
 import { AppShell } from '@/components/AppShell'
 import type { ContributionGrid, ContributionLevel, ContributionCell } from '@/types'
 
-const CONTRIBUTIONS_API = 'https://github-contributions-api.deno.dev/iz-ahmad.json'
+const CONTRIBUTIONS_API = 'https://github-contributions-api.jogruber.de/v4/iz-ahmad?y=last'
+// Secondary source: GitHub's public contributions fragment (no token needed).
+const GITHUB_FRAGMENT = 'https://github.com/users/iz-ahmad/contributions'
 
-// Blocking script — reads the stored theme before first paint. Dark is the
-// default; only an explicit stored 'light' choice opts out of it, so
-// first-time visitors and returning dark-mode visitors never see a flash
-// of the light theme.
+interface Day { date: string; count: number; level: number }
+
 const THEME_INIT_SCRIPT = `try{if(localStorage.getItem('iz_site_theme')!=='light')document.documentElement.setAttribute('data-site-theme','dark')}catch(e){}`
 
-// API returns { contributions: Week[][] } where Week = { contributionLevel: string, contributionCount: number, date: string }[]
-// Outer array = weeks (columns), inner = days (rows 0-6)
-const LEVEL_MAP: Record<string, ContributionLevel> = {
-  NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4,
+async function fromJogruber(): Promise<Day[]> {
+  const res = await fetch(CONTRIBUTIONS_API, { next: { revalidate: 86400 } })
+  if (!res.ok) throw new Error('jogruber failed')
+  const json = await res.json()
+  return json.contributions as Day[]
 }
 
+// Scrapes the day cells (data-date / data-level) and their tooltips ("N contributions on …").
+async function fromGitHub(): Promise<Day[]> {
+  const res = await fetch(GITHUB_FRAGMENT, { next: { revalidate: 86400 } })
+  if (!res.ok) throw new Error('github failed')
+  const html = await res.text()
+
+  const counts = new Map<string, number>()
+  for (const m of html.matchAll(/<tool-tip[^>]*\bfor="([^"]+)"[^>]*>\s*(No|\d+) contributions?/g)) {
+    counts.set(m[1], m[2] === 'No' ? 0 : Number(m[2]))
+  }
+  const days: Day[] = []
+  for (const m of html.matchAll(/<td[^>]*>/g)) {
+    const date = m[0].match(/data-date="([^"]+)"/)?.[1]
+    const level = m[0].match(/data-level="(\d)"/)?.[1]
+    const id = m[0].match(/\bid="([^"]+)"/)?.[1]
+    if (date && level && id) days.push({ date, level: Number(level), count: counts.get(id) ?? 0 })
+  }
+  return days.sort((a, b) => a.date.localeCompare(b.date))
+}
+
+async function loadDays(): Promise<Day[]> {
+  for (const source of [fromJogruber, fromGitHub]) {
+    try {
+      const days = await source()
+      if (Array.isArray(days) && days.length > 0) return days
+    } catch { /* try next source */ }
+  }
+  throw new Error('all contribution sources failed')
+}
+
+// Bucket the flat, date-ordered day list into weekly columns (Sunday-first): grid[day 0-6][week 0-N].
 async function fetchContributions(): Promise<ContributionGrid> {
   try {
-    const res = await fetch(CONTRIBUTIONS_API, { next: { revalidate: 86400 } })
-    if (!res.ok) throw new Error('fetch failed')
-    const json = await res.json()
-
-    const weeklyData = json.contributions as Array<Array<{ contributionLevel: string; contributionCount: number }>>
-    if (!Array.isArray(weeklyData) || !Array.isArray(weeklyData[0])) throw new Error('bad shape')
-
-    // Build grid[day 0-6][week 0-N]
-    const grid: ContributionCell[][] = Array.from({ length: 7 }, (_, r) =>
-      weeklyData.map((week) => ({
-        level: LEVEL_MAP[week[r]?.contributionLevel ?? 'NONE'] ?? 0,
-        count: week[r]?.contributionCount ?? 0,
-      }))
+    const days = await loadDays()
+    const lead = new Date(`${days[0].date}T00:00:00Z`).getUTCDay()
+    const weeks = Math.ceil((lead + days.length) / 7)
+    const grid: ContributionCell[][] = Array.from({ length: 7 }, () =>
+      Array.from({ length: weeks }, () => ({ level: 0 as ContributionLevel, count: 0 }))
     )
+    days.forEach((d, i) => {
+      const pos = lead + i
+      grid[pos % 7][Math.floor(pos / 7)] = {
+        level: Math.min(4, Math.max(0, d.level)) as ContributionLevel,
+        count: d.count,
+      }
+    })
     return grid
   } catch {
     return Array.from({ length: 7 }, () => Array(52).fill({ level: 0, count: 0 }) as ContributionCell[])

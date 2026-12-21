@@ -23,5 +23,7 @@
   { "name": "NoSQL",       "ring": 3, "weight": 88, "color": "violet" },
   { "name": "DevOps",      "ring": 3, "weight": 88, "color": "violet" },
   { "name": "CI/CD",       "ring": 3, "weight": 88, "color": "violet" },
-  { "name": "Docker",      "ring": 3, "weight": 82, "color": "violet" }
+  { "name": "Docker",      "ring": 3, "weight": 82, "color": "violet" },
+  { "name": "Go",          "ring": 3, "weight": 70, "color": "violet" },
+  { "name": "Rust",        "ring": 3, "weight": 68, "color": "violet" }
 ]
