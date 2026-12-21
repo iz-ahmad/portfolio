@@ -9,10 +9,10 @@ export interface Profile {
   github: string
   status: string
   company: string
-  yearsXp: number
-  shipped: number
+  yearsXp: string
+  shipped: string
   commits: number
-  prsMerged: number
+  prsMerged: string
 }
 
 export interface Skill {
